@@ -16,11 +16,12 @@ BitcoinExchange& BitcoinExchange::operator=(const BitcoinExchange& other) {
 BitcoinExchange::~BitcoinExchange() {}
 
 std::string BitcoinExchange::_trim(const std::string& str) {
-    size_t first = str.find_first_not_of(" \t\r");
-    if (std::string::npos == first)
-        return str;
-    size_t last = str.find_last_not_of(" \t\r");
-    return str.substr(first, (last - first + 1));
+	size_t first = str.find_first_not_of(" \t\r");
+	if (first == std::string::npos)
+		return std::string();
+
+	size_t last = str.find_last_not_of(" \t\r");
+	return str.substr(first, last - first + 1);
 }
 
 bool BitcoinExchange::_isValidDate(const std::string& date) {
@@ -91,18 +92,17 @@ void BitcoinExchange::processInput(const std::string& filename) {
 
 	std::string line;
 	while (std::getline(file, line)) {
-		std::string trimmedLine = _trim(line);
-		if (trimmedLine == "date | value" || trimmedLine.empty())
+		if (line == "date | value" || line.empty())
 			continue;
 
-		size_t pipePos = trimmedLine.find('|');
+		size_t pipePos = line.find('|');
 		if (pipePos == std::string::npos) {
 			std::cerr << "Error: bad input => " << line << std::endl;
 			continue;
 		}
 
-		std::string date = _trim(trimmedLine.substr(0, pipePos));
-		std::string valueStr = _trim(trimmedLine.substr(pipePos + 1));
+		std::string date = _trim(line.substr(0, pipePos));
+		std::string valueStr = _trim(line.substr(pipePos + 1));
 
 		if (!_isValidDate(date)) {
 			std::cerr << "Error: bad input => " << line << std::endl;
@@ -115,7 +115,7 @@ void BitcoinExchange::processInput(const std::string& filename) {
 			continue;
 		}
 
-		if (value <= 0) {
+		if (value < 0) {
 			std::cerr << "Error: not a positive number." << std::endl;
 			continue;
 		}

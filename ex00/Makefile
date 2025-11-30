@@ -3,7 +3,10 @@ SRC_DIR := src
 OBJ_DIR := build
 LOG_DIR := log
 
-SRCS := $(wildcard $(SRC_DIR)/*.cpp)
+SRCS := \
+		$(SRC_DIR)/main.cpp \
+		$(SRC_DIR)/BitcoinExchange.cpp
+# $( $(SRC_DIR)/*.cpp)
 OBJS := $(patsubst $(SRC_DIR)/%.cpp,$(OBJ_DIR)/%.o,$(SRCS))
 
 CXX := c++
